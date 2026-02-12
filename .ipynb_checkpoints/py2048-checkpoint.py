@@ -1,12 +1,15 @@
 import gymnasium as gym
 from gymnasium import spaces
 import numpy as np
+import matplotlib.pyplot as plt
 
 
 
 class Game2048(gym.Env):
 
-    def __init__(self):
+    metadata = {'render_modes': ['human', 'rgb_array']}
+
+    def __init__(self, render_mode):
         super().__init__()
         self.grid_size = 4 # Setting 4x4 grid for game
         
@@ -15,21 +18,28 @@ class Game2048(gym.Env):
 
         # Defining observation space
         self.observation_space = spaces.Box(
-            low = 0,
-            high = self.gridsize - 1,
-            shape = [2,]
+            low=0,
+            high=2**17, 
+            shape=(4, 4),
+            dtype=np.float32
         )
 
-        self.game_grid = np.zeros([self.gridsize, self.gridsize])
+        self.game_grid = np.zeros([self.grid_size, self.grid_size])
+
+        self.render_mode = render_mode
+
+        self.fig = None
+        self.ax = None
 
 
-    def reset(self):
+    def reset(self, seed=None):
+        super().reset(seed=seed)
         
-        self.game_grid = np.zeros([self.gridsize, self.gridsize])
+        self.game_grid = np.zeros([self.grid_size, self.grid_size])
         self._add_tile()
         self._add_tile()
 
-        return self._get_obs()
+        return self._get_obs(), self._get_info
 
     
     def step(self, action):
@@ -49,7 +59,7 @@ class Game2048(gym.Env):
         #Truncated - does something?
         truncated = False
 
-        return self.get_obs(), reward, terminated, truncated
+        return self.get_obs(), reward, terminated, truncated, self._get_info
 
 
 
@@ -102,7 +112,7 @@ class Game2048(gym.Env):
             # For testing if there is any space in the grid
             return np.any(_acting_grid == 0)
         else:
-            self.grid = _acting_grid
+            self.game_grid = _acting_grid
 
     
     def _check_gameover(self):
@@ -126,6 +136,20 @@ class Game2048(gym.Env):
     
     def _get_obs(self):
         return self.game_grid
+    
+    def _get_info(self):
+        'I will write this later'
+        return {}
+    
+    def render(self):
+        if self.render_mode == 'human':
+            if self.fig is None:
+                 self.fig, self.ax = plt.subplots()
+                 plt.ion()
+                 plt.show()
+            
+            self.ax.clear
+
             
 
 
