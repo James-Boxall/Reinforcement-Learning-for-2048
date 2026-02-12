@@ -51,7 +51,7 @@ class Game2048(gym.Env):
         terminated = self._check_gameover()
 
         # Add a new tile 
-        self.add_tile()
+        self._add_tile()
 
         # Reward
         reward = self._calculate_reward()
@@ -59,7 +59,7 @@ class Game2048(gym.Env):
         #Truncated - does something?
         truncated = False
 
-        return self.get_obs(), reward, terminated, truncated, self._get_info
+        return self._get_obs(), reward, terminated, truncated, self._get_info
 
 
 
@@ -86,7 +86,9 @@ class Game2048(gym.Env):
     
 
     def _combine_action(self, action, test = False):
+        action += 1
         """ Actions: 1 -> up, 2 -> right, 3 -> down, 4 -> left"""
+
         _updated_grid = []
 
         # Rotating grid so merge is occuring right -> left
@@ -103,7 +105,7 @@ class Game2048(gym.Env):
                     _acting_row[i] = 0
                     _acting_row[i-1] = 2* _acting_row[i-1]
             
-            _acting_row = np.append(row[row != 0], row[row == 0]) # Shift left again
+            _acting_row = np.append(_acting_row[_acting_row != 0], _acting_row[_acting_row == 0]) # Shift left again
             _updated_grid.append(_acting_row)
         
         _acting_grid = np.rot90(np.array(_updated_grid), k = action) # rotate back to original position
@@ -135,7 +137,7 @@ class Game2048(gym.Env):
         return reward
     
     def _get_obs(self):
-        return self.game_grid
+        return self.game_grid.copy()
     
     def _get_info(self):
         'I will write this later'
